@@ -1,39 +1,15 @@
-# Rix Hold'em Pro (Championship Edition) — Changelog & Architecture Report
+# Changelog — Rix Hold'em Pro
 
-## 1. Deep Audit & Bugs Fixed
-- **Giải quyết Side Pots nhiều cửa (All-in Resolution)**: Xử lý chuẩn xác tình huống nhiều người chơi All-in với số chip khác nhau, tạo các hũ phụ (Side Pots) và phân chia tiền cược minh bạch theo thứ tự điểm bài.
-- **Đồng bộ thời gian thực Win Equity**: Tối ưu hóa thuật toán tính xác suất bài tẩy kết hợp bài chung (Community Cards) mà không làm nghẽn tiến trình render giao diện.
-- **Dọn dẹp file thừa**: Đã loại bỏ file backup cũ không còn sử dụng (`index.old.html`) để thư mục dự án luôn tinh gọn.
+## [4.0.0] - 2026-12-01 (Meta 2026 GTO, Monte Carlo & SNG Rebuild)
+### Sửa lỗi nghiêm trọng (P0)
+- **Sửa lỗi đánh giá Sảnh Wheel (`A-2-3-4-5`)**: Sảnh 5 nay chấm theo `straightHigh = 5` thay vì `14`, đảm bảo thua đúng luật trước `6-5-4-3-2` và `K-Q-J-10-9`.
+- **Sửa kẹt Pre-Action**: Tách `consumePreAction()` khỏi `isLoopRunning` giúp `Check/Fold`, `Tự động Check` và `Call Mọi Cược` phản hồi tức thì.
+- **Sửa luật Min-Raise & phím `R`**: Chặn phím `R` khi không đủ quyền tố; All-in thiếu không mở lại cược trái luật; kéo thanh trượt lên tối đa luôn đạt chính xác mức `ALL-IN`.
+- **Sửa Side-Pot, Mucked Cards & Lưu trữ**: Hiện trực tiếp các Side Pot trên bàn; ẩn bài của bot đã Fold khi kết thúc; tính thắng/thua theo lợi nhuận ròng; cập nhật `biggestPot` và `bestHandName` để mở khóa toàn bộ thành tựu; lưu vốn `heroChips` và toàn bộ cài đặt vào `localStorage`.
+- **Sửa CSS & Hiệu ứng 3D**: Sửa lỗi cú pháp `'RIX HOLD\'EM PRO'`, định nghĩa `--rix`, bỏ `overflow: hidden` cắt mất bong bóng thoại ghế trên, và diff DOM lá bài giúp hiệu ứng lật bài 3D chạy mượt 60fps.
 
----
-
-## 2. Kiến trúc Tái Cấu Trúc (Architecture Refactoring)
-Phân tách cấu trúc nguyên khối thành các module độc lập:
-```
-pokerhe/
-├── css/
-│   └── style.css            # Toàn bộ theme nỉ bàn VIP, bố cục bàn tròn, chip, thẻ bài & modal
-├── js/
-│   ├── audio-engine.js      # Bộ tổng hợp âm thanh Web Audio API (thao tác cược, fold, win, chip)
-│   ├── poker-evaluator.js   # Thuật toán thẩm định bài 5 & 7 lá, tính Win Equity % & Outs Radar
-│   ├── bot-brain.js         # Trí tuệ nhân tạo bot poker (phân tích Pot Odds, rủi ro, bluffing)
-│   └── game-engine.js       # Máy trạng thái bàn đấu, quản lý vòng cược, radial timer & UI
-├── index.html               # File HTML5 ngữ nghĩa, gọn gàng và tương thích cao
-├── index beta.html          # Bản đồng bộ Championship Edition
-└── CHANGELOG.md             # Tài liệu kiểm toán và hướng dẫn sử dụng
-```
-
----
-
-## 3. Cải tiến UI/UX & Hiệu năng
-- **Vòng tròn đếm ngược lượt chơi (Radial Timer Ring)**: Hiển thị thời gian suy nghĩ trực quan bằng SVG SVG Dasharray chuyển màu từ xanh sang cam và đỏ khi sắp hết giờ.
-- **Bàn cược tùy biến (VIP Felt Themes)**: 4 màu nỉ bàn sang trọng: Classic Emerald, Royal Blue, Velvet Crimson, Midnight Onyx.
-
----
-
-## 4. Tính năng mới bổ sung
-1. **🎯 Radar Cửa Đợi (Outs & Draw Radar)**:
-   - Hiển thị trực tiếp cảnh báo bài đợi: *Đợi Thùng (9 outs)*, *Đợi Sảnh 2 đầu (8 outs)*, *Đợi Sảnh lọt khe (4 outs)*.
-2. **📊 Win Equity % Thời Gian Thực**:
-   - Đo tỷ lệ thắng tức thì so với range bài của đối thủ.
-3. **💰 Tự động cấp vốn cứu trợ**: Tự động tài trợ 1.000 chip nếu người chơi hoặc bot bị cạn tiền.
+### Nâng cấp chuẩn 2026
+- **Monte Carlo Win Equity & Outs Radar chuẩn xác (`equity-engine.js`)**: Mô phỏng hàng trăm kịch bản theo thời gian thực + hiển thị **Broadcast All-in Equity %** trên bàn khi tất cả All-in; Outs Radar tự tắt ở River và phân biệt chuẩn Flush / OESD / Gutshot / Wheel / Combo 15 outs.
+- **Bot AI chuẩn Pot Odds & Semi-Bluff (`bot-brain.js`)**: Định giá bài Pre-flop theo đôi/đồng chất/liên tiếp/vị trí, biết tính Pot Odds và bỏ bài rác khi đối mặt All-in lớn (sửa lỗi bot Leo không bao giờ Fold).
+- **Chế độ Sit & Go Tournament**: Tăng Blind sau mỗi 6 ván, loại người chơi hết chip, áp dụng luật Heads-Up (Dealer = SB).
+- **Bảng Thứ hạng bài Poker (`?`), Lịch sử 20 ván đấu, Native `<dialog>`, và PWA (`manifest.webmanifest` + `sw.js`)**.
